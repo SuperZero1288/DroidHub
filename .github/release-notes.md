@@ -15,7 +15,7 @@
 
 - **Windows**: セットアップを実行します。管理者権限は要りません。古い DroidHub が入っていれば「DroidHub を更新」で置き換えます。署名していないため、SmartScreen が出たら「詳細情報」→「実行」を選んでください。
 - **macOS**: DMG を開き、DroidHub を「アプリケーション」へドラッグします。署名・公証をしていないため、初回は Finder で DroidHub を右クリック →「開く」を選んでください。
-- **Linux**: `sudo apt install ./DroidHub-{{VERSION}}-linux-x86_64.deb` または `sudo dnf install ./DroidHub-{{VERSION}}-linux-x86_64.rpm`。tar.gz は展開して `DroidHub/bin/DroidHub` を実行します。
+- **Linux**: `sudo apt install ./DroidHub-{{VERSION}}-linux-x86_64.deb` または `sudo dnf install ./DroidHub-{{VERSION}}-linux-x86_64.rpm`。tar.gz は展開して `DroidHub/bin/DroidHub` を実行します。画面のミラーリングには VA-API のライブラリーが要ります（多くのデスクトップには入っています。ない場合は `sudo apt install libva2 libva-drm2` / `sudo dnf install libva`）。
 
 Android Emulator、Platform-Tools、QEMU、Android のイメージは同梱していません。DroidHub の中から各配布元のものを導入します。
 

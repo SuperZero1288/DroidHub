@@ -71,6 +71,9 @@ class EmulatorProcessesTest {
     @Test
     fun `the real command reads a real process's command line`() = runBlocking<Unit> {
         assumeTrue(System.getProperty("os.name").startsWith("Windows"), "Windows only")
+        // No Android Emulator is published for Windows on ARM, so the app never asks there, and WMI on the hosted ARM
+        // runners didn't answer within 30 s.
+        assumeTrue(HostInfo.detect().arch == HostArch.X86_64, "x86_64 only")
         val query = WindowsCommandLines().query()
         assertTrue(
             query.isSuccess,

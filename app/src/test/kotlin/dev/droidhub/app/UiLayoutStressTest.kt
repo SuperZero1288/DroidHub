@@ -30,6 +30,8 @@ import dev.droidhub.platform.AppJson
 import dev.droidhub.platform.DefaultLocations
 import dev.droidhub.platform.HostBackend
 import dev.droidhub.platform.HostBackends
+import dev.droidhub.platform.HostArch
+import dev.droidhub.platform.HostInfo
 import dev.droidhub.platform.QemuLatest
 import dev.droidhub.platform.QemuProvisioner
 import dev.droidhub.platform.QemuSetupAction
@@ -50,6 +52,9 @@ private class StressBackend(root: Path, val provisioner: QemuProvisioner, delega
     override val qemuSearchDirs = emptyList<Path>()
     override fun findOnPath(base: String): Path? = null
     override fun qemuProvisioner(fetchText: suspend (String) -> String) = provisioner
+    // The fixture images are x86_64, which an ARM PC rightly hides; this test is about layouts, so it stands in for an
+    // x86_64 PC of its own OS.
+    override val host = HostInfo(delegate.host.os, HostArch.X86_64)
 }
 
 private class PlanOnly : QemuProvisioner {
