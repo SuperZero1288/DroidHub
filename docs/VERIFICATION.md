@@ -10,6 +10,7 @@
 | 種類 | 件数 | 結果 |
 |---|---|---|
 | 単体テストと UI テスト（`gradlew test`） | 292（2026-11-27） | すべて成功（オプトインの 13 件はスキップ） |
+| GitHub Actions の 6 環境（Windows x64 / ARM64、macOS Apple シリコン / Intel、Linux x64 / ARM64） | テストとパッケージ（2026-11-29） | すべて成功。v0.2.26 のリリースに 12 ファイルを添付。macOS・Linux・Windows ARM64 は実機での起動は未確認 |
 | 独自セットアップ（`scripts/verify-windows-setup.ps1`） | 34 項目 | すべて成功（下記） |
 | インストーラーの更新（`scripts/verify-windows-upgrade.ps1`） | 18 項目 | すべて成功（下記） |
 | 実機 E2E とライブ確認（オプトイン） | 10 | 下記のとおり。通常の実行ではスキップされます |
