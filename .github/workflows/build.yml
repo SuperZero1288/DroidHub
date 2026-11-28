@@ -28,12 +28,12 @@ jobs:
           - { name: Linux x86_64, id: linux-x86_64, runner: ubuntu-latest, task: "packageDeb packageRpm packageAppImage" }
           - { name: Linux ARM64, id: linux-arm64, runner: ubuntu-24.04-arm, task: "packageDeb packageRpm packageAppImage" }
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: "21"
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v6
 
       - name: Install Linux packaging tools
         if: runner.os == 'Linux'
@@ -116,7 +116,7 @@ jobs:
           ls -l dist
           test -n "$(ls dist)"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: DroidHub-${{ matrix.id }}
           path: dist/*
@@ -130,8 +130,8 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
         with:
           path: dist
           merge-multiple: true

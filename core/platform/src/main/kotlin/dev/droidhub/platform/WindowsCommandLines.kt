@@ -20,17 +20,22 @@ internal class WindowsCommandLines(private val wmiFilter: String = EMULATOR_PROG
     }
 
     /** Every matching process's command line, or null if PowerShell couldn't say. */
-    suspend fun read(): Map<Long, String>? {
+    suspend fun read(): Map<Long, String>? = query().takeIf { it.isSuccess }?.let { parse(it.stdout) }
+
+    /**
+     * The query itself, with its exit code and error output, so a failure can say why. A first PowerShell start with
+     * WMI can take well over ten seconds on a slow or busy PC, so it's given half a minute.
+     */
+    suspend fun query(): ExecResult {
         val script = "[Console]::OutputEncoding=[Text.Encoding]::UTF8; " +
             "Get-CimInstance Win32_Process -Filter \"$wmiFilter\" | " +
             "ForEach-Object { [string]\$_.ProcessId + [char]9 + \$_.CommandLine }"
         val encoded = Base64.getEncoder().encodeToString(script.toByteArray(Charsets.UTF_16LE))
-        val result = Exec.run(
+        return Exec.run(
             listOf("powershell.exe", "-NoProfile", "-NonInteractive", "-EncodedCommand", encoded),
-            timeoutMillis = 15_000,
+            timeoutMillis = 30_000,
             charset = Charsets.UTF_8,
         )
-        return if (result.isSuccess) parse(result.stdout) else null
     }
 
     companion object {

@@ -15,11 +15,15 @@ object EmulatorProcesses {
     fun avdNameIn(commandLine: String): String? =
         avdArgument.find(commandLine)?.let { match -> match.groupValues[1].ifEmpty { match.groupValues[2] } }
 
-    /** Only the emulator's own programs: other software might also be called "emulator". */
+    /**
+     * Only the emulator's own programs: other software might also be called "emulator". Both separators count, since a
+     * path with backslashes is a single name to the JVM on macOS and Linux.
+     */
     fun isEmulatorProgram(path: String): Boolean {
-        val file = runCatching { Path(path) }.getOrNull() ?: return false
-        val name = file.name.lowercase()
-        return name.startsWith("qemu-system-") || (name.removeSuffix(".exe") == "emulator" && file.parent?.name.equals("emulator", ignoreCase = true))
+        val parts = path.split('/', '\\').filter { it.isNotEmpty() }
+        val name = parts.lastOrNull()?.lowercase() ?: return false
+        val folder = parts.getOrNull(parts.size - 2)
+        return name.startsWith("qemu-system-") || (name.removeSuffix(".exe") == "emulator" && folder.equals("emulator", ignoreCase = true))
     }
 
     /** Plain QEMU is a different engine: without `-avd` in a command line that can be read, it isn't one of these. */

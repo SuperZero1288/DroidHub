@@ -26,6 +26,9 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.job
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
@@ -65,7 +68,13 @@ class LocationsTest {
     @AfterTest
     fun tearDown() {
         server.stop(0)
-        scope.cancel()
+        // Background work, such as a catalog download into cache/http, is stopped and waited for first: Windows won't
+        // delete a folder while a file in it is still being written.
+        runBlocking { withTimeoutOrNull(30_000) { scope.coroutineContext.job.cancelAndJoin() } }
+        repeat(5) {
+            if (runCatching { Archives.deleteRecursively(root) }.isSuccess) return
+            Thread.sleep(500)
+        }
         Archives.deleteRecursively(root)
     }
 

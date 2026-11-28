@@ -71,7 +71,11 @@ class EmulatorProcessesTest {
     @Test
     fun `the real command reads a real process's command line`() = runBlocking<Unit> {
         assumeTrue(System.getProperty("os.name").startsWith("Windows"), "Windows only")
-        assertNotNull(WindowsCommandLines().read(), "the query the app really uses runs, whether or not an emulator is running")
+        val query = WindowsCommandLines().query()
+        assertTrue(
+            query.isSuccess,
+            "the query the app really uses runs, whether or not an emulator is running: exit ${query.exitCode}, timed out ${query.timedOut}, ${query.stderr.take(400)}",
+        )
 
         val launcher = ProcessHandle.current().info().command().get()
         val program = launcher.substringAfterLast('\\')
