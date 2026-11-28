@@ -1,0 +1,42 @@
+[versions]
+kotlin = "2.4.21"
+compose = "1.12.2"
+material3 = "1.12.0-alpha03"
+materialIcons = "1.7.3"
+coroutines = "1.11.0"
+serialization = "1.12.0"
+commonsCompress = "1.28.0"
+junit = "5.13.4"
+jna = "5.17.0"
+materialColor = "6.0.0"
+javacpp = "1.5.14"
+ffmpeg = "8.1.2-1.5.14"
+grpc = "1.85.1"
+
+[libraries]
+coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "coroutines" }
+coroutines-swing = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-swing", version.ref = "coroutines" }
+coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "coroutines" }
+serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "serialization" }
+commons-compress = { module = "org.apache.commons:commons-compress", version.ref = "commonsCompress" }
+compose-material3 = { module = "org.jetbrains.compose.material3:material3", version.ref = "material3" }
+compose-icons = { module = "org.jetbrains.compose.material:material-icons-extended", version.ref = "materialIcons" }
+compose-ui-test = { module = "org.jetbrains.compose.ui:ui-test-junit4", version.ref = "compose" }
+jna-platform = { module = "net.java.dev.jna:jna-platform", version.ref = "jna" }
+# Material's own colour algorithm (HCT, tonal palettes, dynamic schemes), ported to Kotlin. MIT, upstream Apache-2.0.
+material-color-utilities = { module = "com.materialkolor:material-color-utilities", version.ref = "materialColor" }
+# Decodes the H.264 video of screen mirroring. The default (LGPL v3) FFmpeg build, not the GPL one.
+javacpp = { module = "org.bytedeco:javacpp", version.ref = "javacpp" }
+ffmpeg = { module = "org.bytedeco:ffmpeg", version.ref = "ffmpeg" }
+# Talks to the Android Emulator's own gRPC service (its screen and input), as Android Studio's embedded emulator does. Apache-2.0.
+grpc-okhttp = { module = "io.grpc:grpc-okhttp", version.ref = "grpc" }
+grpc-stub = { module = "io.grpc:grpc-stub", version.ref = "grpc" }
+kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test-junit5", version.ref = "kotlin" }
+junit-bom = { module = "org.junit:junit-bom", version.ref = "junit" }
+junit-launcher = { module = "org.junit.platform:junit-platform-launcher" }
+
+[plugins]
+kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
+kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
+kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
+compose = { id = "org.jetbrains.compose", version.ref = "compose" }

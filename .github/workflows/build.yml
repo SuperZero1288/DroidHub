@@ -1,0 +1,146 @@
+name: Build
+
+# Every push builds and tests on all six platforms. A tag such as v0.2.26 also publishes a release with every installer
+# attached, which is where people download DroidHub. jpackage can't cross-compile, so each platform builds on its own OS.
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: Windows x86_64, id: windows-x86_64, runner: windows-latest, task: "packageSetup packageMsi" }
+          - { name: Windows ARM64, id: windows-arm64, runner: windows-11-arm, task: "packageSetup packageMsi" }
+          - { name: macOS Apple Silicon, id: macos-arm64, runner: macos-latest, task: "packageDmg" }
+          - { name: macOS Intel, id: macos-x86_64, runner: macos-15-intel, task: "packageDmg" }
+          - { name: Linux x86_64, id: linux-x86_64, runner: ubuntu-latest, task: "packageDeb packageRpm packageAppImage" }
+          - { name: Linux ARM64, id: linux-arm64, runner: ubuntu-24.04-arm, task: "packageDeb packageRpm packageAppImage" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Install Linux packaging tools
+        if: runner.os == 'Linux'
+        # xvfb gives the UI tests a display; rpm and fakeroot build the RPM and DEB.
+        run: sudo apt-get update && sudo apt-get install -y rpm fakeroot xvfb
+
+      # The version's last number. A release takes it from its tag, so v0.2.26 is 0.2.26 on every platform; other
+      # builds use the one in gradle/build-number.txt and are only for checking.
+      - name: Version
+        id: version
+        shell: bash
+        run: |
+          base=$(sed -n 's/^droidhub.version=//p' gradle.properties | tr -d '\r')
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            tag="${GITHUB_REF#refs/tags/v}"
+            if [[ "${tag%.*}" != "$base" ]]; then
+              echo "::error::Tag v$tag doesn't match droidhub.version=$base in gradle.properties"
+              exit 1
+            fi
+            build="${tag##*.}"
+          else
+            build=$(tr -d '\r\n' < gradle/build-number.txt)
+          fi
+          echo "build=$build" >> "$GITHUB_OUTPUT"
+          echo "version=$base.$build" >> "$GITHUB_OUTPUT"
+
+      - name: Test
+        shell: bash
+        run: |
+          if [[ "$RUNNER_OS" == Linux ]]; then
+            xvfb-run -a ./gradlew test --console=plain
+          else
+            ./gradlew test --console=plain
+          fi
+
+      # Each failing test as an error note on the run, readable without opening the whole log.
+      - name: Report test failures
+        if: failure()
+        shell: bash
+        run: |
+          PY=$(command -v python3 || command -v python)
+          "$PY" - <<'EOF'
+          import glob, xml.etree.ElementTree as ET
+          def esc(s, prop=False):
+              s = s.replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A')
+              return s.replace(':', '%3A').replace(',', '%2C') if prop else s
+          n = 0
+          for f in glob.glob('**/build/test-results/test/*.xml', recursive=True):
+              for case in ET.parse(f).getroot().iter('testcase'):
+                  for bad in case.findall('failure') + case.findall('error'):
+                      lines = (bad.text or '').strip().splitlines()
+                      where = next((l.strip() for l in lines if 'dev.droidhub' in l and '.kt:' in l), '')
+                      message = (bad.get('message') or (lines[0] if lines else ''))[:600]
+                      print(f"::error title={esc(case.get('classname', ''), True)}::{esc(case.get('name', '') + ' — ' + message + ' @ ' + where)}")
+                      n += 1
+          print(f"{n} failing tests")
+          EOF
+
+      - name: Package
+        shell: bash
+        run: ./gradlew ${{ matrix.task }} -Pdroidhub.build=${{ steps.version.outputs.build }} --console=plain
+
+      # One name pattern for every file, so the release page reads the same for each platform.
+      - name: Collect installers
+        shell: bash
+        run: |
+          version="${{ steps.version.outputs.version }}"
+          platform="${{ matrix.id }}"
+          out="app/build/installers/$version/main"
+          mkdir -p dist
+          for f in "$out"/setup/*.exe; do [ -f "$f" ] && cp "$f" "dist/DroidHub-Setup-$version-$platform.exe"; done
+          for f in "$out"/msi/*.msi; do [ -f "$f" ] && cp "$f" "dist/DroidHub-$version-$platform.msi"; done
+          for f in "$out"/dmg/*.dmg; do [ -f "$f" ] && cp "$f" "dist/DroidHub-$version-$platform.dmg"; done
+          for f in "$out"/deb/*.deb; do [ -f "$f" ] && cp "$f" "dist/DroidHub-$version-$platform.deb"; done
+          for f in "$out"/rpm/*.rpm; do [ -f "$f" ] && cp "$f" "dist/DroidHub-$version-$platform.rpm"; done
+          # Compose's AppImage target leaves a ready-to-run folder rather than one file, so it travels as a tar.gz.
+          if [ "$RUNNER_OS" = Linux ] && [ -d "$out/app/DroidHub" ]; then
+            tar -czf "dist/DroidHub-$version-$platform.tar.gz" -C "$out/app" DroidHub
+          fi
+          ls -l dist
+          test -n "$(ls dist)"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DroidHub-${{ matrix.id }}
+          path: dist/*
+          if-no-files-found: error
+
+  release:
+    name: Release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="${GITHUB_REF#refs/tags/}"
+          version="${tag#v}"
+          sed -e "s/{{VERSION}}/$version/g" -e "s#{{REPOSITORY}}#$GITHUB_REPOSITORY#g" .github/release-notes.md > notes.md
+          ls -l dist
+          gh release create "$tag" dist/* --title "DroidHub $version" --notes-file notes.md --verify-tag

@@ -1,0 +1,14 @@
+These logos are the platform artwork of Android releases, taken from the Android Open Source Project
+(https://android.googlesource.com/platform/frameworks/base) at the release tag named in each file.
+
+Copyright (C) The Android Open Source Project.
+Licensed under the Apache License, Version 2.0. See the LICENSE file distributed with DroidHub, or
+http://www.apache.org/licenses/LICENSE-2.0
+
+Adaptations made for DroidHub:
+- The background and foreground layers of the adaptive icons for Android 14 to 17 were merged into one file.
+- References to dynamic system colors in the Android 12 and 13 artwork were replaced with fixed colors.
+- XML comments were shortened.
+
+The Apache License doesn't grant trademark rights. Android is a trademark of Google LLC.
+DroidHub is not affiliated with or endorsed by Google.
