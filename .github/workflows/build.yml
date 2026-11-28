@@ -37,8 +37,11 @@ jobs:
 
       - name: Install Linux packaging tools
         if: runner.os == 'Linux'
-        # xvfb gives the UI tests a display; rpm and fakeroot build the RPM and DEB.
-        run: sudo apt-get update && sudo apt-get install -y rpm fakeroot xvfb
+        # xvfb gives the UI tests a display, and the graphics and font libraries are what Skia and AWT load (the ARM64
+        # image lacks some of them); rpm and fakeroot build the RPM and DEB.
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y rpm fakeroot xvfb libgl1 libegl1 libfontconfig1 libfreetype6 libx11-6 libxext6 libxrender1 libxtst6 libxi6
 
       # The version's last number. A release takes it from its tag, so v0.2.26 is 0.2.26 on every platform; other
       # builds use the one in gradle/build-number.txt and are only for checking.

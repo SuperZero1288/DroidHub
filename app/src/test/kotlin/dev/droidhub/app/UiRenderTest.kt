@@ -255,7 +255,7 @@ class UiRenderTest {
         lab.updateSettings { it.copy(language = AppLanguage.JA, theme = ThemeMode.LIGHT, storage = StoragePaths(androidSdk = sdk.toString())) }
         lab.images.rescan()
         lab.devices.refreshEngines()
-        lab.devices.create(DeviceProfile(id = "", name = "API37 GMS Test", engine = EngineKind.GOOGLE_EMULATOR, imageId = id, image = image))
+        lab.devices.create(DeviceProfile(id = "", cpuCores = 2, name = "API37 GMS Test", engine = EngineKind.GOOGLE_EMULATOR, imageId = id, image = image))
         render(lab, Page.DEVICES, dir, "ja-emulator-update")
         render(lab, Page.DEVICES, dir, "ja-small-emulator-update", width = 420, height = 700)
     }

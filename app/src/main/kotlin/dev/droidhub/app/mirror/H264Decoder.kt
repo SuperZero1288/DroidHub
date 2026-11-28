@@ -87,11 +87,13 @@ class H264Decoder : AutoCloseable {
          * Whether FFmpeg's native libraries are here and load, with their unpacked copies kept in [cache]. Windows on ARM
          * has none published, so there this is false and mirroring says so.
          */
-        fun available(cache: Path): Boolean = runCatching {
+        fun available(cache: Path): Boolean = loadFailure(cache) == null
+
+        /** Why FFmpeg's libraries don't load, or null when they do. */
+        fun loadFailure(cache: Path): Throwable? = runCatching {
             System.setProperty("org.bytedeco.javacpp.cachedir", cache.toString())
             Loader.load(avcodec::class.java)
             Loader.load(swscale::class.java)
-            true
-        }.getOrElse { false }
+        }.exceptionOrNull()
     }
 }

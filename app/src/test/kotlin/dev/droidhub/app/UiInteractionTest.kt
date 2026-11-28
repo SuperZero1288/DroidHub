@@ -68,8 +68,10 @@ import dev.droidhub.platform.AppJson
 import dev.droidhub.platform.DefaultLocations
 import dev.droidhub.platform.EmulatorProcess
 import dev.droidhub.platform.EmulatorProcesses
+import dev.droidhub.platform.HostArch
 import dev.droidhub.platform.HostBackend
 import dev.droidhub.platform.HostBackends
+import dev.droidhub.platform.HostInfo
 import dev.droidhub.platform.ProcessInUse
 import dev.droidhub.platform.QemuLatest
 import dev.droidhub.platform.QemuProvisioner
@@ -133,6 +135,9 @@ private class TestBackend(
     override val qemuSearchDirs = emptyList<Path>()
     override fun findOnPath(base: String): Path? = null
     override fun qemuProvisioner(fetchText: suspend (String) -> String) = provisioner
+    // The fixture's images are x86_64, which an ARM PC rightly hides; these tests are about the screens, so every PC
+    // stands in for an x86_64 one of its own OS.
+    override val host = HostInfo(delegate.host.os, HostArch.X86_64)
 }
 
 /** Drives the real UI, wired to real services, against a fixture catalog and an isolated SDK. */
@@ -236,7 +241,7 @@ class UiInteractionTest {
     )
 
     private fun DroidHub.deviceOn(image: SystemImage): DeviceProfile = runBlocking {
-        devices.create(DeviceProfile(id = "", name = "API 37 端末", engine = EngineKind.GOOGLE_EMULATOR, imageId = image.id, image = image))
+        devices.create(DeviceProfile(id = "", cpuCores = 2, name = "API 37 端末", engine = EngineKind.GOOGLE_EMULATOR, imageId = image.id, image = image))
     }
 
     private fun chrome(onDrag: () -> Unit, onDoubleClick: () -> Unit) = WindowChrome(
@@ -645,7 +650,7 @@ class UiInteractionTest {
         val chosen = root.resolve("chosen").createDirectories()
         val neighbour = chosen.resolve("mine.txt").also { it.writeText("keep") }
         val device = runBlocking {
-            lab.devices.create(DeviceProfile(id = "", name = "Kept Elsewhere", engine = EngineKind.GOOGLE_EMULATOR, imageId = image.id, image = image, location = chosen.toString()))
+            lab.devices.create(DeviceProfile(id = "", cpuCores = 2, name = "Kept Elsewhere", engine = EngineKind.GOOGLE_EMULATOR, imageId = image.id, image = image, location = chosen.toString()))
         }
         val own = chosen.resolve("${device.avdName}.avd")
         assertTrue(own.resolve("config.ini").toFile().isFile, "its data is in a folder of its own there")
@@ -675,7 +680,7 @@ class UiInteractionTest {
         sdk.resolve("system-images/android-23/google_apis/x86_64").createDirectories().resolve("system.img").writeText("fake")
         val lab = newLab(installAosp = false, images = listOf(image))
         val device = runBlocking {
-            lab.devices.create(DeviceProfile(id = "", name = "Android 6", engine = EngineKind.GOOGLE_EMULATOR, imageId = image.id, image = image, ramMb = 4096))
+            lab.devices.create(DeviceProfile(id = "", cpuCores = 2, name = "Android 6", engine = EngineKind.GOOGLE_EMULATOR, imageId = image.id, image = image, ramMb = 4096))
         }
         setContent { DroidHubApp(lab, initialPage = Page.DEVICES) }
         waitForIdle()
@@ -731,8 +736,8 @@ class UiInteractionTest {
         sdk.resolve("system-images/android-34/google_apis_playstore/x86_64").createDirectories().resolve("system.img").writeText("fake")
         val lab = newLab(installAosp = true, images = listOf(aospImage, playImage))
         runBlocking {
-            val used = lab.devices.create(DeviceProfile(id = "", name = "使った端末", engine = EngineKind.GOOGLE_EMULATOR, imageId = aospImage.id, image = aospImage))
-            lab.devices.create(DeviceProfile(id = "", name = "未使用の端末", engine = EngineKind.GOOGLE_EMULATOR, imageId = playImage.id, image = playImage))
+            val used = lab.devices.create(DeviceProfile(id = "", cpuCores = 2, name = "使った端末", engine = EngineKind.GOOGLE_EMULATOR, imageId = aospImage.id, image = aospImage))
+            lab.devices.create(DeviceProfile(id = "", cpuCores = 2, name = "未使用の端末", engine = EngineKind.GOOGLE_EMULATOR, imageId = playImage.id, image = playImage))
             lab.devices.updateSettings(used.copy(lastUsedAtMillis = System.currentTimeMillis()))
         }
         setContent { DroidHubApp(lab, initialPage = Page.DASHBOARD) }

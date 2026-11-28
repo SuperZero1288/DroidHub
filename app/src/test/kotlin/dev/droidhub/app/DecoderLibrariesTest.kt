@@ -19,7 +19,21 @@ class DecoderLibrariesTest {
         assumeTrue(!(System.getProperty("os.name").startsWith("Windows") && arm), "No FFmpeg for Windows on ARM")
         // Loaded libraries stay locked until the test JVM ends, so they're unpacked under build/, not a temporary folder.
         val cache = Path("build/tmp/javacpp-check").createDirectories()
-        assertTrue(H264Decoder.available(cache), "FFmpeg's libraries load")
+        val failure = H264Decoder.loadFailure(cache)
+        assertTrue(
+            failure == null,
+            "FFmpeg's libraries load: " + generateSequence(failure) { it.cause }.joinToString(" <- ") { "${it.javaClass.simpleName}: ${it.message}" },
+        )
         H264Decoder().close()
+    }
+
+    /** Every screen is drawn by Skia. When its native library doesn't load, this says why, which the UI tests can't. */
+    @Test
+    fun `Skia's native library loads`() {
+        val failure = runCatching { org.jetbrains.skiko.Library.load() }.exceptionOrNull()
+        assertTrue(
+            failure == null,
+            "Skia loads: " + generateSequence(failure) { it.cause }.joinToString(" <- ") { "${it.javaClass.simpleName}: ${it.message}" },
+        )
     }
 }
