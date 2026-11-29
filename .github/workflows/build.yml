@@ -38,10 +38,11 @@ jobs:
       - name: Install Linux packaging tools
         if: runner.os == 'Linux'
         # xvfb gives the UI tests a display, and the graphics and font libraries are what Skia and AWT load (the ARM64
-        # image lacks some of them). FFmpeg's Linux build needs VA-API (libva). rpm and fakeroot build the RPM and DEB.
+        # image lacks some of them). FFmpeg's Linux build needs VA-API (libva). rpm and fakeroot build the RPM and DEB,
+        # and file is what appimagetool uses to check the AppDir.
         run: |
           sudo apt-get update
-          sudo apt-get install -y rpm fakeroot xvfb libgl1 libegl1 libfontconfig1 libfreetype6 libx11-6 libxext6 libxrender1 libxtst6 libxi6 libva2 libva-drm2
+          sudo apt-get install -y rpm fakeroot xvfb libgl1 libegl1 libfontconfig1 libfreetype6 libx11-6 libxext6 libxrender1 libxtst6 libxi6 libva2 libva-drm2 file
 
       # The version's last number. A release takes it from its tag, so v0.2.26 is 0.2.26 on every platform; other
       # builds use the one in gradle/build-number.txt and are only for checking.
@@ -112,9 +113,9 @@ jobs:
           for f in "$out"/dmg/*.dmg; do [ -f "$f" ] && cp "$f" "dist/DroidHub-$version-$platform.dmg"; done
           for f in "$out"/deb/*.deb; do [ -f "$f" ] && cp "$f" "dist/DroidHub-$version-$platform.deb"; done
           for f in "$out"/rpm/*.rpm; do [ -f "$f" ] && cp "$f" "dist/DroidHub-$version-$platform.rpm"; done
-          # Compose's AppImage target leaves a ready-to-run folder rather than one file, so it travels as a tar.gz.
+          # Compose's AppImage target leaves a ready-to-run folder rather than one file; appimagetool makes the file.
           if [ "$RUNNER_OS" = Linux ] && [ -d "$out/app/DroidHub" ]; then
-            tar -czf "dist/DroidHub-$version-$platform.tar.gz" -C "$out/app" DroidHub
+            scripts/build-appimage.sh "$out/app/DroidHub" app/packaging/icon.png "dist/DroidHub-$version-$platform.AppImage"
           fi
           ls -l dist
           test -n "$(ls dist)"

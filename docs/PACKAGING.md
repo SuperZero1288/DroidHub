@@ -21,7 +21,7 @@ JDK を別途用意する必要はありません。Gradle の実行に JDK 17 �
 | Windows | `gradlew :app:packageSetup` | `DroidHub-Setup-<版>.exe`（1ファイル） | 配布用。Windows に付属の C# コンパイラー（.NET Framework 4）でビルド（下記） |
 | Windows | `gradlew packageMsi packageExe` | MSI / EXE | 旧形式。WiX は Compose プラグインが自動取得 |
 | macOS | `./gradlew packageDmg` | DMG / APP | **macOS 上でのみビルド可能**。CPU ごとに個別のビルドが必要。配布には Apple Developer ID での署名と公証が必要 |
-| Linux | `./gradlew packageDeb packageRpm packageAppImage` | DEB / RPM / AppImage | `rpm` と `fakeroot` が必要 |
+| Linux | `./gradlew packageDeb packageRpm packageAppImage` のあと `scripts/build-appimage.sh` | DEB / RPM / AppImage | `rpm` と `fakeroot` が必要。AppImage は appimagetool をダウンロードして作る |
 
 成果物は `app/build/installers/<バージョン>/main/` に出力されます。古いインストーラーを開いたままでもビルドできるよう、バージョンごとにフォルダーを分けています。
 

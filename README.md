@@ -16,7 +16,7 @@ Android 1.6 から最新世代までを一つのカタログで扱います。�
 |---|---|
 | Windows（x64 / ARM64） | `DroidHub-Setup-<版>-windows-<CPU>.exe`（セットアップ。管理者権限は不要）、または `.msi` |
 | macOS（Apple シリコン / Intel） | `DroidHub-<版>-macos-<CPU>.dmg` |
-| Linux（x64 / ARM64） | `.deb`（Ubuntu / Debian）、`.rpm`（Fedora など）、`.tar.gz`（展開してそのまま実行） |
+| Linux（x64 / ARM64） | `.deb`（Ubuntu / Debian）、`.rpm`（Fedora など）、`.AppImage`（インストール不要、そのまま実行） |
 
 インストーラーは署名していません。Windows では SmartScreen で「詳細情報」→「実行」、macOS では初回に右クリック →「開く」を選んでください。
 
